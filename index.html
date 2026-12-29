@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portafolio — Apps de Escritorio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Configuración base con fuente Aptos tamaño 12px y estética oscura */
+    :root {
+      --bg-main: #0a0a0a;
+      --bg-sidebar: #0d0d0f;
+      --bg-card: #121212;
+      --border-subtle: #242428;
+      --text-main: #f1f3f4;
+      --text-muted: #9aa0a6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Aptos', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Botón "Portafolio" minimalista y apetecible de clicar */
+    .btn-portafolio {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f1f3f4;
+      background: linear-gradient(135deg, rgba(0, 230, 118, 0.12), rgba(0, 212, 255, 0.08));
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      box-shadow: 0 0 18px rgba(0, 230, 118, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .btn-portafolio::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent);
+      transition: left 0.55s ease;
+    }
+
+    .btn-portafolio:hover {
+      border-color: rgba(0, 230, 118, 0.8);
+      background: linear-gradient(135deg, rgba(0, 230, 118, 0.2), rgba(0, 212, 255, 0.14));
+      box-shadow: 0 0 24px rgba(0, 230, 118, 0.25), 0 4px 12px rgba(0, 0, 0, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-portafolio:hover::before {
+      left: 100%;
+    }
+
+    .btn-portafolio:active {
+      transform: scale(0.98);
+    }
+
+    .btn-portafolio.active {
+      border-color: #00e676;
+      background: linear-gradient(135deg, rgba(0, 230, 118, 0.22), rgba(0, 212, 255, 0.16));
+      box-shadow: 0 0 22px rgba(0, 230, 118, 0.25);
+    }
+
+    /* Botón minimalista de navegación lateral */
+    .btn-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-nav:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-nav.active {
+      color: var(--text-main);
+      background: #141418;
+      border-color: var(--border-subtle);
+    }
+
+    /* Escenario del carrusel 3D giratorio */
+    .carousel-stage {
+      perspective: 1400px;
+      position: relative;
+      width: 100%;
+      height: 430px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .carousel-track {
+      position: relative;
+      width: 350px;
+      max-width: 90vw;
+      height: 375px;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .app-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      backface-visibility: hidden;
+    }
+
+    .app-card.is-active {
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.72);
+    }
+
+    /* Scrollbar minimalista */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #242428;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38383f;
+    }
+
+    .fade-in {
+      animation: fadeInUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Botones circulares del selector */
+    .nav-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background: #121215;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-circle:hover {
+      border-color: #00e676;
+      background: rgba(0, 230, 118, 0.12);
+      color: #00e676;
+      transform: scale(1.06);
+    }
+    .nav-circle:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body class="flex flex-col md:flex-row min-h-screen bg-[#0a0a0a] text-[#f1f3f4]">
+
+  <!-- Panel lateral izquierdo minimalista (sin ningún botón de Admin visible) -->
+  <aside class="w-full md:w-[244px] md:min-h-screen shrink-0 bg-[#0d0d0f] border-b md:border-b-0 md:border-r border-[#242428] p-4 flex flex-col justify-between z-20">
+    <div>
+      <!-- Logo / Título de marca (acceso secreto por triple clic) -->
+      <div id="brandLogo" class="flex items-center gap-2.5 px-1.5 mb-6 cursor-default select-none">
+        <div class="w-7 h-7 rounded-lg bg-[#141418] border border-[#242428] flex items-center justify-center">
+          <svg class="w-4 h-4 text-[#00e676]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </div>
+        <span class="font-semibold tracking-wide text-[#f1f3f4] text-[13px]">Workspace</span>
+      </div>
+
+      <!-- Navegación pública: Resumen arriba de Portafolio -->
+      <nav class="space-y-2.5" aria-label="Navegación principal">
+        <button id="btnResumen" class="btn-nav" type="button">
+          <span class="w-7 h-7 rounded-lg bg-[#141418] border border-[#242428] flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5 text-[#9aa0a6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </span>
+          <span class="flex-1 text-left">Resumen</span>
+        </button>
+
+        <button id="btnPortafolio" class="btn-portafolio active" type="button">
+          <span class="w-7 h-7 rounded-lg bg-[#0a0a0a]/80 border border-white/10 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 text-[#00e676]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+          </span>
+          <span class="flex-1 text-left">Portafolio</span>
+          <svg class="w-3.5 h-3.5 text-[#9aa0a6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Pie minimalista (solo contador público de apps) -->
+    <div class="hidden md:flex items-center justify-between px-2 pt-4 border-t border-[#1a1a1f] text-[11px] text-[#9aa0a6]">
+      <span>Apps disponibles</span>
+      <span id="sidebarCount" class="px-2 py-0.5 rounded-full bg-[#121215] border border-[#242428] text-[#f1f3f4]">2</span>
+    </div>
+  </aside>
+
+  <!-- Área principal -->
+  <main class="flex-1 flex flex-col justify-between p-5 sm:p-8 lg:p-10 relative overflow-hidden">
+
+    <!-- Halo ambiental dinámico -->
+    <div id="ambientGlow" class="pointer-events-none fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full opacity-[0.06] blur-[120px] transition-colors duration-700" style="background: #00e676;"></div>
+
+    <!-- VISTA: RESUMEN (Sobre el proyecto) -->
+    <section id="resumenView" class="hidden flex-1 flex-col justify-center max-w-2xl mx-auto relative z-10 fade-in">
+      <div class="rounded-2xl bg-[#121212] border border-[#242428] p-7 sm:p-9 shadow-2xl">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#00e676]/10 border border-[#00e676]/30 text-[#00e676] text-[11px] font-medium mb-4">
+          Proyecto personal • Vibecode
+        </span>
+
+        <h1 class="text-[22px] font-semibold tracking-tight text-[#f1f3f4] mb-4">
+          Herramientas creadas en tiempos libres para mejorar el día a día
+        </h1>
+
+        <div class="space-y-3.5 text-[#c5cad0] text-[12.5px] leading-relaxed">
+          <p>
+            Este espacio nace de la curiosidad por resolver problemas cotidianos del PC de una forma simple, rápida y visual. Cada aplicación publicada aquí fue creada con <strong class="text-[#f1f3f4]">vibecode</strong> en ratos libres, con el propósito de aprender y transformar la manera en que organizamos y trabajamos frente al computador.
+          </p>
+          <p>
+            La idea no es acumular programas complejos, sino construir utilidades ligeras que ahorren tiempo, liberen espacio y hagan más agradable la experiencia diaria en Windows.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+          <div class="p-3.5 rounded-xl bg-[#0a0a0a] border border-[#242428]">
+            <div class="text-[#f1f3f4] font-semibold mb-1">Enfoque práctico</div>
+            <p class="text-[#9aa0a6] text-[11.5px]">Diseñadas para resolver necesidades reales sin menús confusos.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#0a0a0a] border border-[#242428]">
+            <div class="text-[#f1f3f4] font-semibold mb-1">Aprendizaje continuo</div>
+            <p class="text-[#9aa0a6] text-[11.5px]">Cada versión incorpora mejoras pensadas para la comodidad del usuario.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#0a0a0a] border border-[#242428]">
+            <div class="text-[#f1f3f4] font-semibold mb-1">Futuras apps</div>
+            <p class="text-[#9aa0a6] text-[11.5px]">Nuevas herramientas y actualizaciones llegarán progresivamente al portafolio.</p>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-[#1e1e23] flex items-center justify-between gap-3">
+          <span class="text-[#9aa0a6] text-[11.5px]">Explora las aplicaciones disponibles y descárgalas gratis.</span>
+          <button id="btnGoPortfolioFromResumen" type="button" class="px-4 py-2 rounded-xl bg-[#00e676] hover:bg-[#33f094] text-[#04140b] font-semibold transition-colors cursor-pointer">
+            Ir al Portafolio
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA: PORTAFOLIO (Galería giratoria 3D para usuario final) -->
+    <section id="portfolioView" class="flex-1 flex flex-col justify-between relative z-10 fade-in">
+      <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-5">
+        <div>
+          <h1 class="text-[20px] font-semibold tracking-tight text-[#f1f3f4]">Aplicaciones para Windows</h1>
+          <p class="text-[#9aa0a6] mt-0.5">Descubre herramientas prácticas diseñadas para optimizar tu espacio y tu rutina diaria.</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1 rounded-full bg-[#121212] border border-[#242428] text-[11px] text-[#9aa0a6]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#00e676]"></span>
+          Nuevas actualizaciones en camino
+        </span>
+      </header>
+
+      <!-- Escenario 3D -->
+      <div class="flex-1 flex flex-col items-center justify-center">
+        <div id="carouselStage" class="carousel-stage">
+          <div id="carouselTrack" class="carousel-track"></div>
+        </div>
+
+        <!-- Selector interactivo -->
+        <div class="flex items-center gap-4 mt-4">
+          <button id="btnPrev" class="nav-circle" type="button" title="Anterior (←)" aria-label="App anterior">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+          </button>
+
+          <div id="carouselDots" class="flex items-center gap-2 px-3 py-2 rounded-full bg-[#121212] border border-[#242428]"></div>
+
+          <button id="btnNext" class="nav-circle" type="button" title="Siguiente (→)" aria-label="Siguiente app">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m9 18 6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <footer class="mt-5 pt-4 border-t border-[#1b1b20] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#9aa0a6]">
+        <span id="activeIndicator">Mostrando 1 de 2</span>
+        <span>Gira con las flechas, arrastra o usa el teclado</span>
+      </footer>
+    </section>
+
+    <!-- VISTA: PANEL ADMIN (Solo accesible tras validar el PIN secreto) -->
+    <section id="adminView" class="hidden flex-1 flex-col relative z-10 fade-in space-y-5">
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 class="text-[20px] font-semibold tracking-tight text-[#f1f3f4]">Panel Admin</h1>
+          <p class="text-[#9aa0a6] mt-0.5">Gestiona las aplicaciones publicadas y consulta el registro de visitas.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnOpenAddModal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#00e676] hover:bg-[#33f094] text-[#04140b] font-semibold transition-colors cursor-pointer">
+            <span>+ Añadir nueva app</span>
+          </button>
+          <button id="btnExportJSON" type="button" class="px-3 py-2 rounded-xl bg-[#121212] hover:bg-[#1a1a1f] border border-[#242428] text-[#f1f3f4] transition-colors cursor-pointer">
+            Exportar JSON
+          </button>
+          <button id="btnExportCSV" type="button" class="px-3 py-2 rounded-xl bg-[#121212] hover:bg-[#1a1a1f] border border-[#242428] text-[#f1f3f4] transition-colors cursor-pointer">
+            Exportar CSV
+          </button>
+          <button id="btnLogoutAdmin" type="button" class="px-3 py-2 rounded-xl bg-transparent hover:bg-red-500/10 border border-[#242428] hover:border-red-500/40 text-[#9aa0a6] hover:text-red-400 transition-colors cursor-pointer">
+            Cerrar sesión
+          </button>
+        </div>
+      </header>
+
+      <!-- Tarjetas de estadísticas -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-xl bg-[#121212] border border-[#242428] p-4">
+          <div class="text-[#9aa0a6] text-[11px]">Visitas registradas</div>
+          <div id="statTotalVisits" class="text-[20px] font-semibold text-[#f1f3f4] mt-1">0</div>
+        </div>
+        <div class="rounded-xl bg-[#121212] border border-[#242428] p-4">
+          <div class="text-[#9aa0a6] text-[11px]">Apps en galería</div>
+          <div id="statTotalApps" class="text-[20px] font-semibold text-[#00e676] mt-1">0</div>
+        </div>
+        <div class="rounded-xl bg-[#121212] border border-[#242428] p-4">
+          <div class="text-[#9aa0a6] text-[11px]">Último idioma / región</div>
+          <div id="statLastLang" class="text-[14px] font-semibold text-[#f1f3f4] mt-2 truncate">-</div>
+        </div>
+        <div class="rounded-xl bg-[#121212] border border-[#242428] p-4">
+          <div class="text-[#9aa0a6] text-[11px]">Última zona horaria</div>
+          <div id="statLastTz" class="text-[13px] font-semibold text-[#f1f3f4] mt-2 truncate">-</div>
+        </div>
+      </div>
+
+      <!-- Tabla de registro interno de visitantes -->
+      <div class="rounded-2xl bg-[#121212] border border-[#242428] overflow-hidden flex-1 flex flex-col">
+        <div class="px-4 py-3 border-b border-[#242428] flex items-center justify-between">
+          <span class="font-semibold text-[#f1f3f4]">Registro interno de visitantes</span>
+          <button id="btnClearLogs" type="button" class="text-[11px] text-[#9aa0a6] hover:text-red-400 cursor-pointer">
+            Limpiar registro
+          </button>
+        </div>
+        <div class="overflow-x-auto max-h-[340px] overflow-y-auto">
+          <table class="w-full text-left border-collapse text-[11.5px]">
+            <thead class="bg-[#0d0d0f] text-[#9aa0a6] sticky top-0">
+              <tr>
+                <th class="py-2.5 px-3 border-b border-[#242428]">Fecha y hora</th>
+                <th class="py-2.5 px-3 border-b border-[#242428]">Referrer / Origen</th>
+                <th class="py-2.5 px-3 border-b border-[#242428]">Resolución</th>
+                <th class="py-2.5 px-3 border-b border-[#242428]">Idioma / TZ</th>
+                <th class="py-2.5 px-3 border-b border-[#242428]">Navegador / Dispositivo</th>
+              </tr>
+            </thead>
+            <tbody id="visitsTableBody" class="divide-y divide-[#1b1b20] text-[#c5cad0]">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de PIN secreto (SIN ninguna pista ni sugerencia del PIN) -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-[#121215] border border-[#242428] p-6 shadow-2xl fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-[15px] font-semibold text-[#f1f3f4]">Acceso privado</h2>
+        <button id="btnClosePinModal" type="button" class="text-[#9aa0a6] hover:text-[#f1f3f4] p-1 rounded-lg hover:bg-[#1e1e24] cursor-pointer" aria-label="Cerrar">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-[#9aa0a6] text-[12px] mb-4">Ingresa tu PIN de acceso.</p>
+
+      <form id="pinForm" class="space-y-3">
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" required placeholder="PIN de acceso"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0a0a] border border-[#242428] text-[#f1f3f4] placeholder-[#5f6368] focus:outline-none focus:border-[#00e676] transition-colors" />
+        <p id="pinError" class="hidden text-red-400 text-[11.5px]">PIN incorrecto. Intenta nuevamente.</p>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="btnCancelPin" type="button" class="px-4 py-2 rounded-xl bg-transparent border border-[#242428] text-[#9aa0a6] hover:text-[#f1f3f4] transition-colors cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#00e676] hover:bg-[#33f094] text-[#04140b] font-semibold transition-colors cursor-pointer">
+            Entrar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal para "+ Añadir nueva app" (solo desde Admin) -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-[#121215] border border-[#242428] p-6 shadow-2xl fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-[15px] font-semibold text-[#f1f3f4]">Añadir nueva app al portafolio</h2>
+        <button id="btnCloseAddModal" type="button" class="text-[#9aa0a6] hover:text-[#f1f3f4] p-1 rounded-lg hover:bg-[#1e1e24] cursor-pointer" aria-label="Cerrar modal">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="addAppForm" class="space-y-3">
+        <div>
+          <label for="appName" class="block text-[#9aa0a6] mb-1">Nombre de la app *</label>
+          <input id="appName" type="text" required placeholder="Ej. SaveBackup"
+            class="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-[#242428] text-[#f1f3f4] placeholder-[#5f6368] focus:outline-none focus:border-[#00e676]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="appVersion" class="block text-[#9aa0a6] mb-1">Versión</label>
+            <input id="appVersion" type="text" value="v1.0"
+              class="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-[#242428] text-[#f1f3f4] focus:outline-none focus:border-[#00e676]" />
+          </div>
+          <div>
+            <label for="appColor" class="block text-[#9aa0a6] mb-1">Color de acento</label>
+            <select id="appColor"
+              class="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-[#242428] text-[#f1f3f4] focus:outline-none focus:border-[#00e676]">
+              <option value="#00e676">Verde Esmeralda</option>
+              <option value="#00d4ff">Cian</option>
+              <option value="#a855f7">Morado</option>
+              <option value="#f59e0b">Ámbar</option>
+              <option value="#fb7185">Coral</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="appDesc" class="block text-[#9aa0a6] mb-1">Descripción para el usuario *</label>
+          <textarea id="appDesc" rows="3" required placeholder="Describe qué logra el usuario con esta aplicación..."
+            class="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-[#242428] text-[#f1f3f4] placeholder-[#5f6368] focus:outline-none focus:border-[#00e676] resize-none"></textarea>
+        </div>
+
+        <div>
+          <label for="appUpcoming" class="block text-[#9aa0a6] mb-1">Próximas mejoras (opcional)</label>
+          <input id="appUpcoming" type="text" placeholder="Ej. Perfiles rápidos, alertas personalizadas"
+            class="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-[#242428] text-[#f1f3f4] placeholder-[#5f6368] focus:outline-none focus:border-[#00e676]" />
+        </div>
+
+        <div>
+          <label for="appLink" class="block text-[#9aa0a6] mb-1">Enlace de descarga (opcional)</label>
+          <input id="appLink" type="url" placeholder="https://..."
+            class="w-full px-3 py-2 rounded-xl bg-[#0a0a0a] border border-[#242428] text-[#f1f3f4] placeholder-[#5f6368] focus:outline-none focus:border-[#00e676]" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="btnCancelAdd" type="button" class="px-4 py-2 rounded-xl bg-transparent border border-[#242428] text-[#9aa0a6] hover:text-[#f1f3f4] cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#00e676] hover:bg-[#33f094] text-[#04140b] font-semibold cursor-pointer">
+            Publicar app
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Detalles / Descarga -->
+  <div id="detailsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div id="detailsCard" class="w-full max-w-md rounded-2xl bg-[#121215] border border-[#242428] p-6 shadow-2xl fade-in"></div>
+  </div>
+
+  <script>
+    const APPS_KEY = 'portfolio_apps_v2';
+    const VISITS_KEY = 'portfolio_visits_log_v2';
+    const ADMIN_PIN = '1711';
+
+    // Copy orientado al usuario final (persuasivo, enfocado en beneficios y futuras mejoras)
+    const DEFAULT_APPS = [
+      {
+        id: 'gamemover-2',
+        name: 'GameMover 2.0',
+        version: 'v2.0',
+        accent: '#00e676',
+        description:
+          'Recupera decenas de gigas en tu disco principal sin desinstalar tus juegos ni perder configuraciones. Traslada tus títulos favoritos a un SSD externo en unos pocos clics y síguelos abriendo con total normalidad.',
+        highlights: [
+          'Asistente guiado paso a paso, claro y fácil de usar',
+          'Seguimiento en tiempo real con cronómetro integrado',
+          'Aviso automático al finalizar para volver al instante'
+        ],
+        upcoming: 'Próximamente: perfiles de respaldo y verificación automática de espacio disponible.',
+        link: '#'
+      },
+      {
+        id: 'cleandesk',
+        name: 'CleanDesk',
+        version: 'v1.0',
+        accent: '#00d4ff',
+        description:
+          'Convierte un escritorio saturado en un espacio limpio y ordenado en segundos. Disfruta de una experiencia visual fluida diseñada para que empieces tu jornada frente al PC sin distracciones.',
+        highlights: [
+          'Organización rápida y segura con un solo clic',
+          'Interfaz limpia con inicio animado',
+          'Ideal para mantener el ritmo de trabajo todos los días'
+        ],
+        upcoming: 'Próximamente: reglas de limpieza automática y programación semanal.',
+        link: '#'
+      }
+    ];
+
+    function loadApps() {
+      try {
+        const saved = localStorage.getItem(APPS_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return [...DEFAULT_APPS];
+    }
+
+    function saveApps() {
+      try { localStorage.setItem(APPS_KEY, JSON.stringify(apps)); } catch (e) {}
+    }
+
+    function loadVisits() {
+      try {
+        const saved = localStorage.getItem(VISITS_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveVisits(visits) {
+      try { localStorage.setItem(VISITS_KEY, JSON.stringify(visits)); } catch (e) {}
+    }
+
+    function recordVisit() {
+      const visits = loadVisits();
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Desconocida';
+      visits.unshift({
+        timestamp: new Date().toISOString(),
+        referrer: document.referrer || 'Directo',
+        resolution: `${window.screen.width}x${window.screen.height}`,
+        language: navigator.language || 'N/A',
+        timezone: tz,
+        userAgent: navigator.userAgent || 'N/A'
+      });
+      saveVisits(visits.slice(0, 200));
+    }
+
+    let apps = loadApps();
+    let activeIndex = 0;
+    let isAdminUnlocked = false;
+
+    // Registrar visita al cargar la página
+    recordVisit();
+
+    // Referencias DOM
+    const brandLogo = document.getElementById('brandLogo');
+    const btnResumen = document.getElementById('btnResumen');
+    const btnPortafolio = document.getElementById('btnPortafolio');
+    const btnGoPortfolioFromResumen = document.getElementById('btnGoPortfolioFromResumen');
+
+    const resumenView = document.getElementById('resumenView');
+    const portfolioView = document.getElementById('portfolioView');
+    const adminView = document.getElementById('adminView');
+
+    const carouselStage = document.getElementById('carouselStage');
+    const carouselTrack = document.getElementById('carouselTrack');
+    const carouselDots = document.getElementById('carouselDots');
+    const ambientGlow = document.getElementById('ambientGlow');
+    const activeIndicator = document.getElementById('activeIndicator');
+    const sidebarCount = document.getElementById('sidebarCount');
+
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+
+    const pinModal = document.getElementById('pinModal');
+    const pinForm = document.getElementById('pinForm');
+    const pinInput = document.getElementById('pinInput');
+    const pinError = document.getElementById('pinError');
+    const btnClosePinModal = document.getElementById('btnClosePinModal');
+    const btnCancelPin = document.getElementById('btnCancelPin');
+
+    const btnOpenAddModal = document.getElementById('btnOpenAddModal');
+    const btnExportJSON = document.getElementById('btnExportJSON');
+    const btnExportCSV = document.getElementById('btnExportCSV');
+    const btnLogoutAdmin = document.getElementById('btnLogoutAdmin');
+    const btnClearLogs = document.getElementById('btnClearLogs');
+
+    const addModal = document.getElementById('addModal');
+    const addAppForm = document.getElementById('addAppForm');
+    const btnCloseAddModal = document.getElementById('btnCloseAddModal');
+    const btnCancelAdd = document.getElementById('btnCancelAdd');
+
+    const detailsModal = document.getElementById('detailsModal');
+    const detailsCard = document.getElementById('detailsCard');
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function getAppIcon(name, accent) {
+      const initial = (name || 'A').trim().charAt(0).toUpperCase();
+      return `
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center font-bold text-[16px] shrink-0"
+             style="background: ${accent}1a; border: 1px solid ${accent}55; color: ${accent};">
+          ${escapeHtml(initial)}
+        </div>
+      `;
+    }
+
+    function showView(viewName) {
+      resumenView.classList.add('hidden');
+      resumenView.classList.remove('flex');
+      portfolioView.classList.add('hidden');
+      portfolioView.classList.remove('flex');
+      adminView.classList.add('hidden');
+      adminView.classList.remove('flex');
+
+      btnResumen.classList.remove('active');
+      btnPortafolio.classList.remove('active');
+
+      if (viewName === 'resumen') {
+        resumenView.classList.remove('hidden');
+        resumenView.classList.add('flex');
+        btnResumen.classList.add('active');
+      } else if (viewName === 'admin' && isAdminUnlocked) {
+        adminView.classList.remove('hidden');
+        adminView.classList.add('flex');
+        renderAdminStats();
+      } else {
+        portfolioView.classList.remove('hidden');
+        portfolioView.classList.add('flex');
+        btnPortafolio.classList.add('active');
+        renderGallery();
+      }
+    }
+
+    btnResumen.addEventListener('click', () => showView('resumen'));
+    btnPortafolio.addEventListener('click', () => showView('portafolio'));
+    btnGoPortfolioFromResumen.addEventListener('click', () => showView('portafolio'));
+
+    // --- Galería giratoria 3D ---
+    function renderGallery() {
+      const total = apps.length;
+      if (activeIndex >= total) activeIndex = 0;
+      if (activeIndex < 0) activeIndex = total - 1;
+
+      carouselTrack.innerHTML = '';
+      carouselDots.innerHTML = '';
+
+      apps.forEach((app, i) => {
+        let offset = i - activeIndex;
+        if (offset > total / 2) offset -= total;
+        if (offset < -total / 2) offset += total;
+
+        const absOffset = Math.abs(offset);
+        const isActive = offset === 0;
+
+        const translateX = offset * (window.innerWidth < 640 ? 210 : 285);
+        const translateZ = -absOffset * 130;
+        const rotateY = offset * -24;
+        const scale = isActive ? 1 : Math.max(0.76, 1 - absOffset * 0.14);
+        const opacity = absOffset > 2 ? 0 : isActive ? 1 : Math.max(0.32, 0.72 - (absOffset - 1) * 0.25);
+
+        const card = document.createElement('article');
+        card.className = `app-card ${isActive ? 'is-active' : ''}`;
+        card.style.transform = `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
+        card.style.opacity = opacity;
+        card.style.zIndex = 20 - absOffset;
+        card.style.pointerEvents = absOffset > 2 ? 'none' : 'auto';
+        card.style.borderColor = isActive ? `${app.accent}80` : '#242428';
+        if (isActive) {
+          card.style.boxShadow = `0 20px 55px rgba(0, 0, 0, 0.75), 0 0 28px ${app.accent}1a`;
+        }
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                ${getAppIcon(app.name, app.accent)}
+                <div>
+                  <h3 class="text-[15.5px] font-semibold text-[#f1f3f4] leading-tight">${escapeHtml(app.name)}</h3>
+                  <span class="inline-block mt-1 text-[10.5px] font-medium px-2 py-0.5 rounded-full"
+                        style="background: ${app.accent}1a; color: ${app.accent}; border: 1px solid ${app.accent}40;">
+                    ${escapeHtml(app.version || 'v1.0')}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-[#c5cad0] text-[12px] leading-relaxed mb-3">
+              ${escapeHtml(app.description)}
+            </p>
+
+            ${app.upcoming ? `
+              <div class="px-3 py-2 rounded-lg bg-[#0a0a0a] border border-[#242428] text-[11px] text-[#9aa0a6]">
+                ${escapeHtml(app.upcoming)}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="mt-4">
+            <button type="button" data-action="details"
+              class="w-full py-2.5 px-3 rounded-xl font-semibold text-[12px] transition-all cursor-pointer flex items-center justify-center gap-2"
+              style="background: ${isActive ? app.accent : '#1b1b22'}; color: ${isActive ? '#05140b' : '#f1f3f4'}; border: 1px solid ${isActive ? app.accent : '#2a2a33'};">
+              <span>Ver detalles y descargar</span>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+        `;
+
+        card.addEventListener('click', (e) => {
+          const isDetailsBtn = e.target.closest('[data-action="details"]');
+          if (!isActive) {
+            activeIndex = i;
+            renderGallery();
+          } else if (isDetailsBtn) {
+            openDetailsModal(app);
+          }
+        });
+
+        carouselTrack.appendChild(card);
+
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.ariaLabel = `Ir a ${app.name}`;
+        dot.className = 'h-2 rounded-full transition-all cursor-pointer';
+        dot.style.width = isActive ? '20px' : '8px';
+        dot.style.backgroundColor = isActive ? app.accent : '#34343d';
+        dot.addEventListener('click', () => {
+          activeIndex = i;
+          renderGallery();
+        });
+        carouselDots.appendChild(dot);
+      });
+
+      const current = apps[activeIndex];
+      ambientGlow.style.background = current.accent;
+      activeIndicator.textContent = `Mostrando ${activeIndex + 1} de ${total} — ${current.name}`;
+      sidebarCount.textContent = `${total}`;
+    }
+
+    function rotatePrev() {
+      activeIndex = (activeIndex - 1 + apps.length) % apps.length;
+      renderGallery();
+    }
+
+    function rotateNext() {
+      activeIndex = (activeIndex + 1) % apps.length;
+      renderGallery();
+    }
+
+    btnPrev.addEventListener('click', rotatePrev);
+    btnNext.addEventListener('click', rotateNext);
+
+    let startX = null;
+    carouselStage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      startX = e.clientX;
+    });
+    carouselStage.addEventListener('pointerup', (e) => {
+      if (startX === null) return;
+      const diff = e.clientX - startX;
+      if (diff > 50) rotatePrev();
+      else if (diff < -50) rotateNext();
+      startX = null;
+    });
+    carouselStage.addEventListener('pointercancel', () => { startX = null; });
+
+    window.addEventListener('resize', () => {
+      if (!portfolioView.classList.contains('hidden')) renderGallery();
+    });
+
+    // --- Modal de Detalles ---
+    function openDetailsModal(app) {
+      const hasRealLink = app.link && app.link !== '#';
+      const highlightsHtml = (app.highlights || []).map(h => `
+        <li class="flex items-start gap-2 text-[#c5cad0] text-[12px]">
+          <span class="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0" style="background: ${app.accent};"></span>
+          <span>${escapeHtml(h)}</span>
+        </li>
+      `).join('');
+
+      detailsCard.innerHTML = `
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            ${getAppIcon(app.name, app.accent)}
+            <div>
+              <h2 class="text-[17px] font-semibold text-[#f1f3f4]">${escapeHtml(app.name)}</h2>
+              <span class="inline-block mt-1 text-[10.5px] font-medium px-2 py-0.5 rounded-full"
+                    style="background: ${app.accent}1a; color: ${app.accent}; border: 1px solid ${app.accent}40;">
+                ${escapeHtml(app.version || 'v1.0')}
+              </span>
+            </div>
+          </div>
+          <button type="button" id="btnCloseDetails" class="text-[#9aa0a6] hover:text-[#f1f3f4] p-1 rounded-lg hover:bg-[#1e1e24] cursor-pointer" aria-label="Cerrar">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <p class="text-[#c5cad0] text-[12.5px] leading-relaxed mb-4">${escapeHtml(app.description)}</p>
+
+        ${highlightsHtml ? `<ul class="space-y-1.5 mb-4">${highlightsHtml}</ul>` : ''}
+
+        ${app.upcoming ? `
+          <div class="p-3 rounded-xl bg-[#0a0a0a] border border-[#242428] text-[11.5px] text-[#9aa0a6] mb-5">
+            ${escapeHtml(app.upcoming)}
+          </div>
+        ` : ''}
+
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-[#1e1e24]">
+          ${hasRealLink
+            ? `<a href="${escapeHtml(app.link)}" target="_blank" rel="noopener noreferrer"
+                 class="flex-1 py-2.5 px-4 rounded-xl text-center font-semibold text-[12px] transition-opacity hover:opacity-90"
+                 style="background: ${app.accent}; color: #05140b;">
+                 Descargar ahora
+               </a>`
+            : `<button type="button" disabled
+                 class="flex-1 py-2.5 px-4 rounded-xl text-center font-medium text-[12px] bg-[#1a1a20] border border-[#2a2a33] text-[#9aa0a6] cursor-not-allowed">
+                 Descarga disponible próximamente
+               </button>`
+          }
+          <button type="button" id="btnDetailsOk" class="px-4 py-2.5 rounded-xl bg-transparent border border-[#242428] text-[#f1f3f4] hover:border-[#3a3a45] cursor-pointer">
+            Cerrar
+          </button>
+        </div>
+      `;
+
+      detailsModal.classList.remove('hidden');
+      detailsCard.querySelector('#btnCloseDetails').addEventListener('click', closeDetailsModal);
+      detailsCard.querySelector('#btnDetailsOk').addEventListener('click', closeDetailsModal);
+    }
+
+    function closeDetailsModal() {
+      detailsModal.classList.add('hidden');
+    }
+    detailsModal.addEventListener('click', (e) => {
+      if (e.target === detailsModal) closeDetailsModal();
+    });
+
+    // --- ACCESO SECRETO AL PANEL ADMIN (Oculto para el usuario final) ---
+    function openPinModal() {
+      pinError.classList.add('hidden');
+      pinInput.value = '';
+      pinModal.classList.remove('hidden');
+      setTimeout(() => pinInput.focus(), 50);
+    }
+
+    function closePinModal() {
+      pinModal.classList.add('hidden');
+      pinInput.value = '';
+      pinError.classList.add('hidden');
+    }
+
+    // Método 1: Atajo de teclado Ctrl + Shift + A (o Cmd + Shift + A)
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        if (isAdminUnlocked) showView('admin');
+        else openPinModal();
+        return;
+      }
+
+      if (!pinModal.classList.contains('hidden') || !addModal.classList.contains('hidden') || !detailsModal.classList.contains('hidden')) {
+        if (e.key === 'Escape') {
+          closePinModal();
+          closeAddModal();
+          closeDetailsModal();
+        }
+        return;
+      }
+
+      if (!portfolioView.classList.contains('hidden')) {
+        if (e.key === 'ArrowLeft') rotatePrev();
+        if (e.key === 'ArrowRight') rotateNext();
+      }
+    });
+
+    // Método 2: Triple clic en el logo/título de marca en el sidebar
+    let logoClicks = 0;
+    let logoClickTimer = null;
+    brandLogo.addEventListener('click', () => {
+      logoClicks++;
+      clearTimeout(logoClickTimer);
+      if (logoClicks >= 3) {
+        logoClicks = 0;
+        if (isAdminUnlocked) showView('admin');
+        else openPinModal();
+      } else {
+        logoClickTimer = setTimeout(() => { logoClicks = 0; }, 500);
+      }
+    });
+
+    // Método 3: Parámetro ?admin en la URL
+    if (new URLSearchParams(window.location.search).has('admin')) {
+      setTimeout(() => openPinModal(), 150);
+    }
+
+    btnClosePinModal.addEventListener('click', closePinModal);
+    btnCancelPin.addEventListener('click', closePinModal);
+    pinModal.addEventListener('click', (e) => {
+      if (e.target === pinModal) closePinModal();
+    });
+
+    pinForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (pinInput.value.trim() === ADMIN_PIN) {
+        isAdminUnlocked = true;
+        closePinModal();
+        showView('admin');
+      } else {
+        pinError.classList.remove('hidden');
+        pinInput.value = '';
+        pinInput.focus();
+      }
+    });
+
+    btnLogoutAdmin.addEventListener('click', () => {
+      isAdminUnlocked = false;
+      showView('portafolio');
+    });
+
+    // --- Funciones del Panel Admin ---
+    function renderAdminStats() {
+      const visits = loadVisits();
+      document.getElementById('statTotalVisits').textContent = visits.length;
+      document.getElementById('statTotalApps').textContent = apps.length;
+      document.getElementById('statLastLang').textContent = visits[0]?.language || '-';
+      document.getElementById('statLastTz').textContent = visits[0]?.timezone || '-';
+
+      const tbody = document.getElementById('visitsTableBody');
+      if (visits.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-[#9aa0a6]">Sin registros de visitas.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = visits.map(v => {
+        const dateStr = new Date(v.timestamp).toLocaleString('es-CO');
+        return `
+          <tr class="hover:bg-[#17171c]">
+            <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(dateStr)}</td>
+            <td class="py-2 px-3 truncate max-w-[160px]" title="${escapeHtml(v.referrer)}">${escapeHtml(v.referrer)}</td>
+            <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(v.resolution)}</td>
+            <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(v.language)} • ${escapeHtml(v.timezone)}</td>
+            <td class="py-2 px-3 truncate max-w-[240px]" title="${escapeHtml(v.userAgent)}">${escapeHtml(v.userAgent)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    btnExportJSON.addEventListener('click', () => {
+      const visits = loadVisits();
+      downloadFile(JSON.stringify(visits, null, 2), 'visitas_portafolio.json', 'application/json');
+    });
+
+    btnExportCSV.addEventListener('click', () => {
+      const visits = loadVisits();
+      const headers = ['timestamp', 'referrer', 'resolution', 'language', 'timezone', 'userAgent'];
+      const rows = visits.map(v =>
+        headers.map(h => `"${String(v[h] || '').replace(/"/g, '""')}"`).join(',')
+      );
+      downloadFile([headers.join(','), ...rows].join('\n'), 'visitas_portafolio.csv', 'text/csv;charset=utf-8;');
+    });
+
+    btnClearLogs.addEventListener('click', () => {
+      saveVisits([]);
+      renderAdminStats();
+    });
+
+    // --- Añadir nueva app desde Panel Admin ---
+    function openAddModal() {
+      addModal.classList.remove('hidden');
+      document.getElementById('appName').focus();
+    }
+    function closeAddModal() {
+      addModal.classList.add('hidden');
+      addAppForm.reset();
+    }
+
+    btnOpenAddModal.addEventListener('click', openAddModal);
+    btnCloseAddModal.addEventListener('click', closeAddModal);
+    btnCancelAdd.addEventListener('click', closeAddModal);
+    addModal.addEventListener('click', (e) => {
+      if (e.target === addModal) closeAddModal();
+    });
+
+    addAppForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('appName').value.trim();
+      const version = document.getElementById('appVersion').value.trim() || 'v1.0';
+      const accent = document.getElementById('appColor').value;
+      const description = document.getElementById('appDesc').value.trim();
+      const upcoming = document.getElementById('appUpcoming').value.trim();
+      const link = document.getElementById('appLink').value.trim() || '#';
+
+      if (!name || !description) return;
+
+      apps.push({
+        id: 'app-' + Date.now(),
+        name,
+        version,
+        accent,
+        description,
+        highlights: [],
+        upcoming,
+        link
+      });
+      saveApps();
+      activeIndex = apps.length - 1;
+      closeAddModal();
+      renderAdminStats();
+      renderGallery();
+    });
+
+    // Inicializar
+    renderGallery();
+  </script>
+</body>
+</html>
