@@ -222,11 +222,7 @@
 
       <!-- Navegación pública: Resumen arriba de Portafolio -->
       <nav class="space-y-2.5" aria-label="Navegación principal">
-        <a href="https://github.com/luisroeder27/mi-portafolio/releases/download/v1.0.0/VRAMGuard.zip"
-   class="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl bg-[#eaff00] text-black font-bold text-[12px] hover:opacity-90 transition"
-   download>
-   ⚡ Descargar VRAMGuard
-</a>
+        
         <button id="btnResumen" class="btn-nav" type="button">
           <span class="w-7 h-7 rounded-lg bg-[#141418] border border-[#242428] flex items-center justify-center shrink-0">
             <svg class="w-3.5 h-3.5 text-[#9aa0a6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -532,7 +528,7 @@
   </div>
 
   <script>
-    const APPS_KEY = 'portfolio_apps_v2';
+    const APPS_KEY = 'portfolio_apps_v3';
     const VISITS_KEY = 'portfolio_visits_log_v2';
     const ADMIN_PIN = '1711';
 
@@ -567,7 +563,22 @@
         ],
         upcoming: 'Próximamente: reglas de limpieza automática y programación semanal.',
         link: '#'
-      }
+      },
+      {
+        id: 'vramguard',
+        name: 'VRAMGuard',
+        version: 'v1.0.0',
+        accent: '#eaff00',
+        description:
+          'Escáner y optimizador seguro en modo solo lectura para identificar y liberar consumo de VRAM en segundo plano antes de jugar.',
+        highlights: [
+          'Detección automática de GPU, CPU, RAM y procesos secundarios',
+          'Modo sandbox de solo lectura: no borra archivos ni altera drivers',
+          'Sugerencias por palabra clave con confirmación antes de ejecutar'
+        ],
+        upcoming: 'Próximamente: perfiles por juego y filtros automáticos para launchers.',
+        link: 'https://github.com/luisroeder27/mi-portafolio/releases/download/v1.0.0/VRAMGuard.zip'
+      },
     ];
 
     function loadApps() {
